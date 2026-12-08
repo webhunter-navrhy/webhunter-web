@@ -119,6 +119,9 @@
         .then(function (r) { if (r.status >= 500) throw new Error(r.status); return r.ok ? r.json() : null; })
         .then(function (p) {
           if (!(p && p.url)) { notFound('Stránka nenalezena.'); return; }
+          // live client e-shops (admin inside a sandboxed iframe loses login, confirm() and photo upload on iPhone) → open the real domain directly
+          var LIVE = { 'beka-bazar-flow.base44.app': 'bekabazar.cz' };
+          try { var lu = new URL(p.url); if (LIVE[lu.hostname]) { location.replace('https://' + LIVE[lu.hostname] + lu.pathname + lu.search + lu.hash); return; } } catch (e) {}
           frame(p.url, 'Návrh | Web Hunter', 'allow-scripts allow-same-origin allow-forms allow-popups');
           // visit counter without cookies (same as the rest of the site): which proposal was opened and when, nothing stored in the browser
           try {
